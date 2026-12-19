@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ಚಿನ್ವತ - Chinvata</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#111;color:#fff;padding:12px}
+  .top-head{display:flex;justify-content:space-between;align-items:stretch;gap:10px;margin-bottom:12px}
+  .title-box{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#1a1a1a;border:2px solid #ff3b3b;border-radius:12px;padding:10px}
+  .title-box h1{color:#ff3b3b;font-size:30px;cursor:pointer;user-select:none}
+  .title-box p{color:#aaa;font-size:12px;margin-top:4px}
+  /* Photo Block - ದೊಡ್ಡದು, ಮೇಲಿಂದ ಕೆಳಕ್ಕೆ Window 2 ವರೆಗೆ */
+  .photo-block{width:115px;min-height:165px;border:2px solid #ff3b3b;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#1e1e1e;flex-shrink:0;font-size:30px;color:#ffcc00}
+  .photo-block img{width:100%;height:100%;object-fit:cover}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .window{background:#1e1e1e;border:2px solid #ff3b3b;border-radius:12px;padding:12px;min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
+  .window h2{color:#ffcc00;font-size:16px;margin-bottom:6px}
+  .window span{color:#ddd;font-size:12px;word-break:break-all}
+  .open-btn{background:#22c55e;color:#fff;border:none;padding:8px 18px;border-radius:20px;margin-top:10px;font-weight:bold;cursor:pointer}
+  #adminPanel{display:none;position:fixed;bottom:15px;right:15px;left:15px;background:#222;border:2px solid #ffcc00;border-radius:12px;padding:15px;z-index:99;max-height:75vh;overflow:auto}
+  #adminPanel input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #444;background:#111;color:#fff}
+  #adminPanel button{background:#ffcc00;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:5px;width:100%}
+  #adminPanel h4{margin-top:12px;color:#ffcc00}
+</style>
+</head>
+<body>
+
+<div class="top-head">
+  <div class="title-box">
+    <h1 id="siteTitle" ondblclick="toggleAdmin()">ಚಿನ್ವತ</h1>
+    <p></p>
+  </div>
+  <!-- Photo Block - ದೊಡ್ಡದು -->
+  <div class="photo-block" id="photoBlock" onclick="document.getElementById('photoInput').click()" title="Photo Add ಮಾಡು">+ Photo</div>
+  <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="addPhoto(event)">
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div id="adminPanel">
+  <h3>Admin Block - 8 Links Edit ಮಾಡು</h3>
+  <div id="adminInputs"></div>
+  <button onclick="saveAdmin()">SAVE ಮಾಡು</button>
+  <button onclick="toggleAdmin()" style="background:#555;color:#fff">CLOSE</button>
+</div>
+
+<script>
+  const firebaseConfig = { apiKey:"AIzaSyDPUKlEZSqiwHWz9fk4SLpYHoi8Uozk9jg", authDomain:"chinvata-veb-links.firebaseapp.com", projectId:"chinvata-veb-links", storageBucket:"chinvata-veb-links.firebasestorage.app",messagingSenderId:"376527815315", appId:"1:376527815315:web:1296074fb216f5baed0366", measurementId: "G-3WC0RSNJGE" };
+  let links = [
+    {title:"Window 1", url:""},
+    {title:"Window 2", url:""},
+    {title:"Window 3", url:""},
+    {title:"Window 4", url:""},
+    {title:"Window 5", url:""},
+    {title:"Window 6", url:""},
+    {title:"Window 7", url:""},
+    {title:"Window 8", url:""},
+  ];
+  function render(){
+    let grid = document.getElementById('grid');
+    grid.innerHTML = "";
+    links.forEach((l,i)=>{
+      let div = document.createElement('div');
+      div.className = 'window';
+      div.innerHTML = `<h2>${l.title}</h2><span>${l.url ? l.url : 'Link ಇನ್ನೂ ಹಾಕಿಲ್ಲ'}</span><button class="open-btn">OPEN ▶</button>`;
+      div.onclick = ()=>{
+        if(!l.url){ alert('Link ಇನ್ನೂ ಹಾಕಿಲ್ಲ ದೊರೆ! ಚಿನ್ವತ ಮೇಲೆ Double Click ಮಾಡಿ Admin ನಲ್ಲಿ ಹಾಕು'); return; }
+        let url = l.url.startsWith('http') ? l.url : 'https://' + l.url;
+        window.open(url, '_blank');
+      };
+      grid.appendChild(div);
+    });
+  }
+  function toggleAdmin(){
+    let p = document.getElementById('adminPanel');
+    let show = p.style.display !== 'block';
+    p.style.display = show ? 'block' : 'none';
+    if(show){
+      let box = document.getElementById('adminInputs');
+      box.innerHTML = "";
+      links.forEach((l,i)=>{
+        box.innerHTML += `<h4>${l.title}</h4>
+        <input id="t${i}" value="${l.title}" placeholder="Window Name">
+        <input id="u${i}" value="${l.url}" placeholder="http link ಹಾಕು">`;
+      });
+    }
+  }
+  function saveAdmin(){
+    links.forEach((l,i)=>{
+      l.title = document.getElementById('t'+i).value || l.title;
+      l.url = document.getElementById('u'+i).value.trim();
+    });
+    render(); toggleAdmin(); alert('Saved ದೊರೆ!');
+  }
+  function addPhoto(e){
+    let file = e.target.files[0];
+    if(!file) return;
+    let reader = new FileReader();
+    reader.onload = function(ev){ document.getElementById('photoBlock').innerHTML = `<img src="${ev.target.result}">`; };
+    reader.readAsDataURL(file);
+  }
+  render();
+</script>
+</body>
+</html>
