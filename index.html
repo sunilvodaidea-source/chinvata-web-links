@@ -37,7 +37,7 @@ body{background:#111;color:#fff;padding:12px}
 <div class="top-head">
 <div class="title-box">
 <h1 id="chinvataTitle" ondblclick="onChinvataDoubleClick()">ಚಿನ್ವತ</h1>
-<p id="fireStatus">🔥 Firebase - Login ಮಾಡಿದ್ರೆ Green ಆಗುತ್ತೆ</p>
+<p id="fireStatus">🔥 Firebase Connecting...</p>
 <p>Double Click ಚಿನ್ವತ = Gmail Admin Login<br>Photo Box Click = Photo / Mega</p>
 </div>
 <div class="photo-block" id="photoBlock" onclick="onPhotoClick()"><div class="empty">📸<br>Photo Khali<br>Click ಮಾಡಿ</div></div>
@@ -73,8 +73,20 @@ let app=null, db=null, auth=null;
 let titleEl=document.getElementById('chinvataTitle');
 let statusEl=document.getElementById('fireStatus');
 function setTitleColor(ok, msg){ if(ok){ titleEl.style.color="#22c55e"; titleEl.style.textShadow="0 0 12px #22c55e"; statusEl.innerText="✅ "+(msg||"Firebase Connected"); statusEl.style.color="#22c55e"; } else { titleEl.style.color="#ff3b3b"; titleEl.style.textShadow="none"; statusEl.innerText="🔥 "+(msg||"Firebase Not Connected"); statusEl.style.color="#ff3b3b"; } }
-setTitleColor(false, "Login ಮಾಡಿದ್ರೆ Green ಆಗುತ್ತೆ");
-try{ app=initializeApp(firebaseConfig); db=getFirestore(app); auth=getAuth(app); }catch(e){ setTitleColor(false, "Init Error: "+e.message); }
+
+// 🔥 DIRECT CONNECT - Vercel Deploy ಆದ ಕೂಡಲೇ! Login ಬೇಡ! getDoc ಬೇಡ!
+try{
+  app=initializeApp(firebaseConfig);
+  db=getFirestore(app);
+  auth=getAuth(app);
+  // Init ಆದ್ರೆ Direct Connected!
+  setTitleColor(true, "Firebase Direct Connected! ✅");
+  console.log("FIREBASE DIRECT CONNECTED - Vercel Deploy OK!");
+}catch(e){
+  setTitleColor(false, "Firebase Not Connected: "+e.message);
+  console.log("FIREBASE DIRECT FAIL:", e);
+}
+
 const ADMIN_EMAIL="sunilvodaidea@gmail.com";
 const ADMIN_UID="d0qaLMFyBKXRMceJnfCNQkJCU9y1";
 let currentUID="", currentEmail="", wantAdmin=false;
@@ -94,7 +106,9 @@ if(photoData){ let img=document.createElement('img'); img.src=photoData; img.one
 else if(photoMegaLink){ let f=document.createElement('iframe'); f.src=getMegaEmbed(photoMegaLink); f.allowFullscreen=true; f.scrolling="no"; f.loading="eager"; f.style.width="100%"; f.style.height="100%"; f.style.border="none"; box.appendChild(f); }
 else { box.innerHTML=`<div class="empty">📸<br>Photo Khali<br>Click ಮಾಡಿ</div>`; }
 }
+// NEXT FUNCTION - Google Login! Connect ಆದ ಮೇಲೆ ಮಾತ್ರ!
 window.loginWithGmail=async function(){
+if(!auth){ alert("🔥 Firebase Connect ಆಗಿಲ್ಲ ದೊರೆ!"); return; }
 let isMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 try{ if(isMobile){ await signInWithRedirect(auth, provider); } else { await signInWithPopup(auth, provider); } }
 catch(firebaseError){ setTitleColor(false, "Firebase Error: "+firebaseError.code); alert("🔥 FIRE ERROR!\n\nFirebase ಹೇಳಿದ್ದು:\nCode: "+firebaseError.code+"\nMessage: "+firebaseError.message); throw firebaseError; }
@@ -112,6 +126,7 @@ else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ ದೊರೆ!\n"+user.email)
 });
 }
 window.onChinvataDoubleClick=async function(){
+if(!app || !auth){ alert("🔥 Firebase Connect ಆಗಿಲ್ಲ ದೊರೆ!\nVercel Deploy Check ಮಾಡು!"); return; }
 if(currentUID===ADMIN_UID && currentEmail===ADMIN_EMAIL){ showAdmin(); return; }
 wantAdmin=true;
 try{ await loginWithGmail(); }catch(e){}
@@ -163,4 +178,13 @@ async function init(){ let local=localStorage.getItem("chinvata_all"); if(local)
 init();
 </script>
 </body>
-</html>
+</html>Firestore Rules - Same:javascriptrules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /chinvata/{uid} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == "d0qaLMFyBKXRMceJnfCNQkJCU9y1"
+        && request.auth.token.email == "sunilvodaidea@gmail.com";
+    }
+  }
+}
