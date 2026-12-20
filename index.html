@@ -178,13 +178,6 @@ async function init(){ let local=localStorage.getItem("chinvata_all"); if(local)
 init();
 </script>
 </body>
-</html>Firestore Rules - Same:javascriptrules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /chinvata/{uid} {
-      allow read, write: if request.auth != null
-        && request.auth.uid == "d0qaLMFyBKXRMceJnfCNQkJCU9y1"
-        && request.auth.token.email == "sunilvodaidea@gmail.com";
-    }
-  }
-}
+</html>
+
+    
