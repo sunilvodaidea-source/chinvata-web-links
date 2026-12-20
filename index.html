@@ -121,7 +121,7 @@ else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ!\n"+u.email); signOut(auth);
 }).catch((firebaseError)=>{ setTitleColor(false, "Redirect Error: "+firebaseError.code); });
 onAuthStateChanged(auth,(user)=>{
 if(!user) return;
-if(user.uid===ADMIN_UID && user.email===ADMIN_EMAIL){ currentUID=user.uid; currentEmail=user.email; setTitleColor(true, "Auth Success!"); if(wantAdmin){ wantAdmin=false; showAdmin(); } loadUserData(); }
+if(user.uid===ADMIN_UID && user.email===ADMIN_EMAIL){ currentUID=user.uid; currentEmail=user.email; setTitleColor(true, "sunilvodaidea@gmail.com"); if(wantAdmin){ wantAdmin=false; showAdmin(); } loadUserData(); }
 else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ ದೊರೆ!\n"+user.email); signOut(auth); currentUID=""; currentEmail=""; wantAdmin=false; setTitleColor(false, "Wrong Mail"); }
 });
 }
