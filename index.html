@@ -499,48 +499,67 @@ document.getElementById("photoBlock").innerHTML =
 
 function saveAdmin(){
 
-db.collection("settings")
-.doc("links")
-.set({
-    data: links,
-    updated: new Date()
-})
-.then(()=>{
+    db.collection("settings")
+    .doc("links")
+    .set({
+        data: links,
+        updated: firebase.firestore.FieldValue.serverTimestamp()
+    })
+    .then(()=>{
 
-alert("Links Firebase ನಲ್ಲಿ Save ಆಯಿತು ದೊರೆ 😍");
+        alert("Links Firebase ನಲ್ಲಿ Save ಆಯಿತು ದೊರೆ 😍");
 
-})
-.catch((error)=>{
+    })
+    .catch((error)=>{
 
-alert(error.message);
+        console.error(error);
+        alert(error.message);
 
-});
+    });
 
 }
 
 
 
+// ------------------------------
 // LOAD LINKS FROM FIREBASE
+// ------------------------------
 
 function loadLinks(){
 
-db.collection("settings")
-.doc("links")
-.get()
-.then((doc)=>{
+    db.collection("settings")
+    .doc("links")
+    .get()
+    .then((doc)=>{
 
-if(doc.exists){
+        if(doc.exists){
 
-links = doc.data().data;
+            links = doc.data().data;
 
-renderLinks();
+            renderLinks();
+
+            console.log("Firebase Links Loaded ✅");
+
+        }
+        else{
+
+            console.log("ಹಳೆಯ Links ಇಲ್ಲ - Default Links ಬಳಕೆ");
+
+            renderLinks();
+
+        }
+
+    })
+    .catch((error)=>{
+
+        console.error(error);
+
+    });
 
 }
 
-});
 
-}
-
+// Page Load ಆದಾಗ Firebase Links ತರಿಸು
 
 loadLinks();
 </script>
