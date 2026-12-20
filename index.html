@@ -3,105 +3,373 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>ಚಿನ್ವತ - Chinvata</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-  body{background:#111;color:#fff;padding:12px}
-  .top-head{display:flex;justify-content:space-between;align-items:stretch;gap:10px;margin-bottom:12px}
-  .title-box{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#1a1a1a;border:2px solid #ff3b3b;border-radius:12px;padding:10px}
-  .title-box h1{color:#ff3b3b;font-size:30px;cursor:pointer;user-select:none}
-  .title-box p{color:#aaa;font-size:12px;margin-top:4px}
-  /* Photo Block - ದೊಡ್ಡದು, ಮೇಲಿಂದ ಕೆಳಕ್ಕೆ Window 2 ವರೆಗೆ */
-  .photo-block{width:115px;min-height:165px;border:2px solid #ff3b3b;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#1e1e1e;flex-shrink:0;font-size:30px;color:#ffcc00}
-  .photo-block img{width:100%;height:100%;object-fit:cover}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .window{background:#1e1e1e;border:2px solid #ff3b3b;border-radius:12px;padding:12px;min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
-  .window h2{color:#ffcc00;font-size:16px;margin-bottom:6px}
-  .window span{color:#ddd;font-size:12px;word-break:break-all}
-  .open-btn{background:#22c55e;color:#fff;border:none;padding:8px 18px;border-radius:20px;margin-top:10px;font-weight:bold;cursor:pointer}
-  #adminPanel{display:none;position:fixed;bottom:15px;right:15px;left:15px;background:#222;border:2px solid #ffcc00;border-radius:12px;padding:15px;z-index:99;max-height:75vh;overflow:auto}
-  #adminPanel input{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #444;background:#111;color:#fff}
-  #adminPanel button{background:#ffcc00;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:5px;width:100%}
-  #adminPanel h4{margin-top:12px;color:#ffcc00}
+
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+ font-family:'Noto Sans Kannada',Arial,sans-serif;
+}
+
+body{
+ background:#111;
+ color:white;
+ padding:12px;
+}
+
+.top-head{
+ display:flex;
+ gap:12px;
+ align-items:stretch;
+}
+
+.title-box{
+ flex:1;
+ background:#1b1b1b;
+ border:2px solid #ff3b3b;
+ border-radius:15px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
+}
+
+#siteTitle{
+ color:#ff3b3b;
+ font-size:32px;
+ transition:.4s;
+}
+
+.status{
+ font-size:12px;
+ color:#aaa;
+ margin-top:5px;
+}
+
+
+.photo-block{
+ width:120px;
+ height:170px;
+ border:2px solid #ff3b3b;
+ border-radius:15px;
+ overflow:hidden;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:#222;
+ color:#ffcc00;
+ cursor:pointer;
+}
+
+.photo-block img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
+
+.grid{
+ margin-top:15px;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+
+.window{
+ background:#1e1e1e;
+ border:2px solid #ff3b3b;
+ border-radius:15px;
+ padding:20px;
+ text-align:center;
+}
+
+
+.window h2{
+ color:#ffcc00;
+ font-size:18px;
+}
+
+
+.open-btn{
+ margin-top:12px;
+ padding:8px 25px;
+ border:none;
+ border-radius:20px;
+ background:#22c55e;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+
+#loginBtn,
+#logoutBtn{
+ margin-top:10px;
+ padding:8px;
+ border-radius:10px;
+ border:none;
+ background:#ffcc00;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+
+#adminPanel{
+ display:none;
+ position:fixed;
+ left:15px;
+ right:15px;
+ bottom:15px;
+ background:#222;
+ border:2px solid #ffcc00;
+ border-radius:15px;
+ padding:15px;
+ z-index:99;
+}
+
+
+input{
+ width:100%;
+ padding:10px;
+ margin:5px 0;
+ background:#111;
+ color:white;
+ border:1px solid #555;
+ border-radius:8px;
+}
+
+
+@media(max-width:600px){
+
+.grid{
+ grid-template-columns:1fr;
+}
+
+}
+
+
 </style>
 </head>
+
+
 <body>
 
+
 <div class="top-head">
-  <div class="title-box">
-    <h1 id="siteTitle" ondblclick="toggleAdmin()">ಚಿನ್ವತ</h1>
-    <p></p>
-  </div>
-  <!-- Photo Block - ದೊಡ್ಡದು -->
-  <div class="photo-block" id="photoBlock" onclick="document.getElementById('photoInput').click()" title="Photo Add ಮಾಡು">+ Photo</div>
-  <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="addPhoto(event)">
+
+<div class="title-box">
+
+<h1 id="siteTitle">
+ಚಿನ್ವತ
+</h1>
+
+<div class="status" id="firebaseStatus">
+Firebase Connecting...
 </div>
+
+
+<button id="loginBtn">
+Google Login
+</button>
+
+
+<button id="logoutBtn" style="display:none">
+Logout
+</button>
+
+
+</div>
+
+
+<div class="photo-block" id="photoBlock">
++ Photo
+</div>
+
+
+</div>
+
+
 
 <div class="grid" id="grid"></div>
 
+
+
 <div id="adminPanel">
-  <h3>Admin Block - 8 Links Edit ಮಾಡು</h3>
-  <div id="adminInputs"></div>
-  <button onclick="saveAdmin()">SAVE ಮಾಡು</button>
-  <button onclick="toggleAdmin()" style="background:#555;color:#fff">CLOSE</button>
+
+<h3>
+Admin Panel
+</h3>
+
+<input id="photoUrl"
+placeholder="Mega Photo Link">
+
+
+<button onclick="savePhoto()">
+Photo Save
+</button>
+
+
+<div id="adminInputs"></div>
+
+
+<button onclick="saveAdmin()">
+SAVE
+</button>
+
+
 </div>
 
+
+
+<!-- Firebase -->
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+
+
 <script>
-  const firebaseConfig = { apiKey:"AIzaSyDPUKlEZSqiwHWz9fk4SLpYHoi8Uozk9jg", authDomain:"chinvata-veb-links.firebaseapp.com", projectId:"chinvata-veb-links", storageBucket:"chinvata-veb-links.firebasestorage.app",messagingSenderId:"376527815315", appId:"1:376527815315:web:1296074fb216f5baed0366", measurementId: "G-3WC0RSNJGE" };
-  let links = [
-    {title:"ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ ", url:"https://ramana-drab.vercel.app/"},
-    {title:"ರಾಬರ್ಟ್ ಆಡಮ್ಸ್ ", url:"https://robert-adams.vercel.app/"},
-    {title:"ಶ್ರೀ  ನುಡಿ ", url:"https://sri-nudi.vercel.app/"},
-    {title:"ಶ್ರೀ ರಾಮಕೃಷ್ಣ ವಚನ ವೇದ", url:"https://sri-ramakrishna-vachanaveda.vercel.app/"},
-    {title:"ಶ್ರೀ ಶಾರದಾದೇವಿ - ಜೀವನಗಂಗಾ", url:"https://jeevana-ganga.vercel.app/"},
-    {title:"ಸ್ವಾಮಿ ಪುರುಷೋತ್ತಮಾನಂದರ ಪ್ರವಚನಗಳು", url:"https://purushamani-swamipurushottamananda.vercel.app/"},
-    {title:"ಸ್ವಾಮಿ ಪುರುಷೋತ್ತಮಾನಂದರ ಭಜನೆಗಳು ", url:"https://swami-putushottamananda.vercel.app/"},
-    {title:"ಚಿನ್ವತ ಆಡಿಯೊ ವೆಬ್ ", url:"https://chinvata-audio-web.vercel.app/"},
-  ];
-  function render(){
-    let grid = document.getElementById('grid');
-    grid.innerHTML = "";
-    links.forEach((l,i)=>{
-      let div = document.createElement('div');
-      div.className = 'window';
-      div.innerHTML = `<h2>${l.title}</h2><span>${l.url ? l.url : 'Link ಇನ್ನೂ ಹಾಕಿಲ್ಲ'}</span><button class="open-btn">OPEN ▶</button>`;
-      div.onclick = ()=>{
-        if(!l.url){ alert('Link ಇನ್ನೂ ಹಾಕಿಲ್ಲ ದೊರೆ! ಚಿನ್ವತ ಮೇಲೆ Double Click ಮಾಡಿ Admin ನಲ್ಲಿ ಹಾಕು'); return; }
-        let url = l.url.startsWith('http') ? l.url : 'https://' + l.url;
-        window.open(url, '_blank');
-      };
-      grid.appendChild(div);
-    });
-  }
-  function toggleAdmin(){
-    let p = document.getElementById('adminPanel');
-    let show = p.style.display !== 'block';
-    p.style.display = show ? 'block' : 'none';
-    if(show){
-      let box = document.getElementById('adminInputs');
-      box.innerHTML = "";
-      links.forEach((l,i)=>{
-        box.innerHTML += `<h4>${l.title}</h4>
-        <input id="t${i}" value="${l.title}" placeholder="Window Name">
-        <input id="u${i}" value="${l.url}" placeholder="http link ಹಾಕು">`;
-      });
-    }
-  }
-  function saveAdmin(){
-    links.forEach((l,i)=>{
-      l.title = document.getElementById('t'+i).value || l.title;
-      l.url = document.getElementById('u'+i).value.trim();
-    });
-    render(); toggleAdmin(); alert('Saved ದೊರೆ!');
-  }
-  function addPhoto(e){
-    let file = e.target.files[0];
-    if(!file) return;
-    let reader = new FileReader();
-    reader.onload = function(ev){ document.getElementById('photoBlock').innerHTML = `<img src="${ev.target.result}">`; };
-    reader.readAsDataURL(file);
-  }
-  render();
+
+
+const firebaseConfig = {
+
+apiKey:"AIzaSyDPUKlEZSqiwHWz9fk4SLpYHoi8Uozk9jg",
+
+authDomain:"chinvata-veb-links.firebaseapp.com",
+
+projectId:"chinvata-veb-links",
+
+storageBucket:"chinvata-veb-links.firebasestorage.app",
+
+messagingSenderId:"376527815315",
+
+appId:"1:376527815315:web:1296074fb216f5baed0366"
+
+};
+
+
+firebase.initializeApp(firebaseConfig);
+
+
+const db=firebase.firestore();
+
+const auth=firebase.auth();
+
+
+
+const ALLOWED_UID =
+"8j6BfbRLWGPAmw0U0bpPfjJzN03";
+// Firebase Connection Status
+
+db.collection("settings").doc("status")
+.get()
+.then(()=>{
+    document.getElementById("firebaseStatus").innerHTML =
+    "🟢 Firebase Connected";
+
+    document.getElementById("siteTitle").style.color =
+    "#00ff55";
+})
+.catch(()=>{
+    document.getElementById("firebaseStatus").innerHTML =
+    "🔴 Firebase Error";
+
+    document.getElementById("siteTitle").style.color =
+    "#ff3b3b";
+});
+
+
+
+// Google Login
+
+document.getElementById("loginBtn").onclick=function(){
+
+let provider = new firebase.auth.GoogleAuthProvider();
+
+
+auth.signInWithPopup(provider)
+
+.then((result)=>{
+
+
+let user=result.user;
+
+
+if(user.uid === ALLOWED_UID){
+
+
+document.getElementById("adminPanel").style.display="block";
+
+document.getElementById("loginBtn").style.display="none";
+
+document.getElementById("logoutBtn").style.display="block";
+
+
+alert("Admin Login Success ದೊರೆ 😍");
+
+
+}
+else{
+
+
+alert("ಈ Google Account ಗೆ Admin Access ಇಲ್ಲ");
+
+
+auth.signOut();
+
+
+}
+
+
+})
+
+
+.catch((error)=>{
+
+alert(error.message);
+
+});
+
+
+};
+
+
+
+
+// Logout
+
+document.getElementById("logout").onclick=function(){
+
+
+auth.signOut().then(()=>{
+
+
+document.getElementById("adminPanel").style.display="none";
+
+document.getElementById("loginBtn").style.display="block";
+
+document.getElementById("logoutBtn").style.display="none";
+
+
+});
+
+
+};
+
+
+
 </script>
+
+
 </body>
 </html>
