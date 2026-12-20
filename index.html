@@ -292,80 +292,53 @@ db.collection("settings").doc("status")
 
 // Google Login
 
+window.onload=function(){
+
 document.getElementById("loginBtn").onclick=function(){
 
 let provider = new firebase.auth.GoogleAuthProvider();
-
 
 auth.signInWithPopup(provider)
 
 .then((result)=>{
 
-
 let user=result.user;
-
 
 if(user.uid === ALLOWED_UID){
 
-
 document.getElementById("adminPanel").style.display="block";
-
 document.getElementById("loginBtn").style.display="none";
-
 document.getElementById("logoutBtn").style.display="block";
 
-
 alert("Admin Login Success ದೊರೆ 😍");
-
 
 }
 else{
 
-
-alert("ಈ Google Account ಗೆ Admin Access ಇಲ್ಲ");
-
-
+alert("Admin Access ಇಲ್ಲ");
 auth.signOut();
-
 
 }
 
-
-})
-
-
-.catch((error)=>{
-
-alert(error.message);
-
 });
-
 
 };
 
 
 
-
-// Logout
-
-document.getElementById("logout").onclick=function(){
-
+document.getElementById("logoutBtn").onclick=function(){
 
 auth.signOut().then(()=>{
 
-
 document.getElementById("adminPanel").style.display="none";
-
 document.getElementById("loginBtn").style.display="block";
-
 document.getElementById("logoutBtn").style.display="none";
-
 
 });
 
-
 };
 
+};
 
 
 </script>
