@@ -74,12 +74,10 @@ let titleEl=document.getElementById('chinvataTitle');
 let statusEl=document.getElementById('fireStatus');
 function setTitleColor(ok, msg){ if(ok){ titleEl.style.color="#22c55e"; titleEl.style.textShadow="0 0 12px #22c55e"; statusEl.innerText="✅ "+(msg||"Firebase Connected"); statusEl.style.color="#22c55e"; } else { titleEl.style.color="#ff3b3b"; titleEl.style.textShadow="none"; statusEl.innerText="🔥 "+(msg||"Firebase Not Connected"); statusEl.style.color="#ff3b3b"; } }
 
-// 🔥 DIRECT CONNECT - Vercel Deploy ಆದ ಕೂಡಲೇ! Login ಬೇಡ! getDoc ಬೇಡ!
 try{
   app=initializeApp(firebaseConfig);
   db=getFirestore(app);
   auth=getAuth(app);
-  // Init ಆದ್ರೆ Direct Connected!
   setTitleColor(true, "sunilvodaidea@gmail.com");
   console.log("FIREBASE DIRECT CONNECTED - Vercel Deploy OK!");
 }catch(e){
@@ -90,6 +88,13 @@ try{
 const ADMIN_EMAIL="sunilvodaidea@gmail.com";
 const ADMIN_UID="8j6BfbRLWGPAmw0uU0bpPfjJzN03";
 let currentUID="", currentEmail="", wantAdmin=false;
+
+// Mobile Redirect ಆದ ಮೇಲೆ wantAdmin ಮರೆಯಬಾರದು ಅಂತ Save ಮಾಡೋದು
+if(sessionStorage.getItem("wantAdmin")==="1"){
+  wantAdmin=true;
+  sessionStorage.removeItem("wantAdmin");
+}
+
 const provider=new GoogleAuthProvider();
 provider.setCustomParameters({ prompt:"select_account" });
 let links=Array.from({length:8},(_,i)=>({title:"Window "+(i+1), url:"", entry1:"", entry2:"", fileNo:"CHIN-"+String(i+1).padStart(3,"0"), collectionNo:"COL-"+String(i+1).padStart(3,"0"), clicks:0, lastOpen:"", size:"0 KB"}));
@@ -106,29 +111,65 @@ if(photoData){ let img=document.createElement('img'); img.src=photoData; img.one
 else if(photoMegaLink){ let f=document.createElement('iframe'); f.src=getMegaEmbed(photoMegaLink); f.allowFullscreen=true; f.scrolling="no"; f.loading="eager"; f.style.width="100%"; f.style.height="100%"; f.style.border="none"; box.appendChild(f); }
 else { box.innerHTML=`<div class="empty">📸<br>Photo Khali<br>Click ಮಾಡಿ</div>`; }
 }
-// NEXT FUNCTION - Google Login! Connect ಆದ ಮೇಲೆ ಮಾತ್ರ!
+
+// OK ಮಾಡದೆ Admin Open ಆಗಬಾರದು - Confirm ಮಾಡಿದ ಮೇಲೆ ಮಾತ್ರ Open
+function askAdminOpen(){
+  if(!wantAdmin) return;
+  if(confirm("✅ Gmail Login ಆಯ್ತು ದೊರೆ!\nAdmin Block Open ಮಾಡ್ಲಾ?")){
+    wantAdmin=false;
+    showAdmin();
+  } else {
+    wantAdmin=false;
+  }
+}
+
 window.loginWithGmail=async function(){
 if(!auth){ alert("🔥 Firebase Connect ಆಗಿಲ್ಲ ದೊರೆ!"); return; }
 let isMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-try{ if(isMobile){ await signInWithRedirect(auth, provider); } else { await signInWithPopup(auth, provider); } }
+try{
+  if(isMobile){
+    // Mobile - Redirect ಗೆ ಹೋಗೋ ಮೊದಲು wantAdmin Save ಮಾಡು
+    sessionStorage.setItem("wantAdmin","1");
+    await signInWithRedirect(auth, provider);
+  } else {
+    await signInWithPopup(auth, provider);
+  }
+}
 catch(firebaseError){ setTitleColor(false, "Firebase Error: "+firebaseError.code); alert("🔥 FIRE ERROR!\n\nFirebase ಹೇಳಿದ್ದು:\nCode: "+firebaseError.code+"\nMessage: "+firebaseError.message); throw firebaseError; }
 };
 if(auth){
 getRedirectResult(auth).then((result)=>{
 if(result && result.user){ let u=result.user;
-if(u.uid===ADMIN_UID && u.email===ADMIN_EMAIL){ currentUID=u.uid; currentEmail=u.email; setTitleColor(true, "Gmail Login Success!"); alert("✅ Gmail Login ಆಯ್ತು ದೊರೆ!\n"+u.email); if(wantAdmin){ wantAdmin=false; showAdmin(); } loadUserData(); }
+if(u.uid===ADMIN_UID && u.email===ADMIN_EMAIL){ currentUID=u.uid; currentEmail=u.email; setTitleColor(true, "Gmail Login Success!"); loadUserData(); askAdminOpen(); }
 else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ!\n"+u.email); signOut(auth); } }
 }).catch((firebaseError)=>{ setTitleColor(false, "Redirect Error: "+firebaseError.code); });
 onAuthStateChanged(auth,(user)=>{
 if(!user) return;
-if(user.uid===ADMIN_UID && user.email===ADMIN_EMAIL){ currentUID=user.uid; currentEmail=user.email; setTitleColor(true, "sunilvodaidea@gmail.com"); if(wantAdmin){ wantAdmin=false; showAdmin(); } loadUserData(); }
-else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ ದೊರೆ!\n"+user.email); signOut(auth); currentUID=""; currentEmail=""; wantAdmin=false; setTitleColor(false, "Wrong Mail"); }
+if(user.uid===ADMIN_UID && user.email===ADMIN_EMAIL){
+  // ಈಗಾಗಲೇ Login ಆಗಿದ್ದರೆ Auto Open ಮಾಡಬೇಡ - Double Click ಮಾಡಿದಾಗ ಮಾತ್ರ Confirm ಕೇಳು
+  currentUID=user.uid; currentEmail=user.email; setTitleColor(true, "sunilvodaidea@gmail.com"); loadUserData();
+  if(wantAdmin){ askAdminOpen(); }
+}
+else {
+  // Login ಆಗಿದೆ ಆದ್ರೆ Admin ಅಲ್ಲ ಅಂದ್ರೆ ಮಾತ್ರ SignOut - ಇಲ್ಲಾ ಅಂದ್ರೆ Mobile Redirect Loop ಆಗುತ್ತೆ
+  // ಮೊದಲು Alert ತೋರಿಸಿ, OK ಮಾಡಿದ ಮೇಲೆ ಮಾತ್ರ SignOut
+  if(confirm("❌ ಇದು Admin Mail ಅಲ್ಲ ದೊರೆ!\n"+user.email+"\nOK ಒತ್ತಿದರೆ Logout ಆಗುತ್ತೆ")){
+    signOut(auth); currentUID=""; currentEmail=""; wantAdmin=false; setTitleColor(false, "Wrong Mail");
+  }
+}
 });
 }
 window.onChinvataDoubleClick=async function(){
 if(!app || !auth){ alert("🔥 Firebase Connect ಆಗಿಲ್ಲ ದೊರೆ!\nVercel Deploy Check ಮಾಡು!"); return; }
-if(currentUID===ADMIN_UID && currentEmail===ADMIN_EMAIL){ showAdmin(); return; }
+if(currentUID===ADMIN_UID && currentEmail===ADMIN_EMAIL){
+  // ಈಗಾಗಲೇ Login ಆಗಿದ್ದರೂ OK ಮಾಡದೆ Open ಆಗಬಾರದು
+  if(confirm("Admin Block Open ಮಾಡ್ಲಾ ದೊರೆ?")){
+    showAdmin();
+  }
+  return;
+}
 wantAdmin=true;
+sessionStorage.setItem("wantAdmin","1");
 try{ await loginWithGmail(); }catch(e){}
 };
 window.onPhotoClick=function(){
