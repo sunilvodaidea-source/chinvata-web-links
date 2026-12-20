@@ -428,7 +428,69 @@ document.getElementById("logoutBtn").style.display="none";
 };
 
 };
+// ------------------------------
+// PHOTO SAVE SYSTEM
+// ------------------------------
 
+function savePhoto(){
+
+let url = document.getElementById("photoUrl").value.trim();
+
+if(!url){
+ alert("Photo link ಹಾಕಿ ದೊರೆ");
+ return;
+}
+
+
+// Screen update
+
+document.getElementById("photoBlock").innerHTML =
+`
+<img src="${url}">
+`;
+
+
+// Firebase save
+
+db.collection("settings")
+.doc("photo")
+.set({
+ image:url
+})
+.then(()=>{
+
+alert("Photo Saved ದೊರೆ 😍");
+
+})
+.catch((error)=>{
+
+alert(error.message);
+
+});
+
+}
+
+
+
+// Load Photo
+
+db.collection("settings")
+.doc("photo")
+.get()
+.then((doc)=>{
+
+if(doc.exists){
+
+let data=doc.data();
+
+document.getElementById("photoBlock").innerHTML =
+`
+<img src="${data.image}">
+`;
+
+}
+
+});
 
 </script>
 
