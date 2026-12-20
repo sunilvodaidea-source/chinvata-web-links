@@ -74,26 +74,22 @@ let titleEl=document.getElementById('chinvataTitle');
 let statusEl=document.getElementById('fireStatus');
 function setTitleColor(ok, msg){ if(ok){ titleEl.style.color="#22c55e"; titleEl.style.textShadow="0 0 12px #22c55e"; statusEl.innerText="✅ "+(msg||"Firebase Connected"); statusEl.style.color="#22c55e"; } else { titleEl.style.color="#ff3b3b"; titleEl.style.textShadow="none"; statusEl.innerText="🔥 "+(msg||"Firebase Not Connected"); statusEl.style.color="#ff3b3b"; } }
 
+// 🔥 DIRECT CONNECT - Vercel Deploy ಆದ ಕೂಡಲೇ! Login ಬೇಡ! getDoc ಬೇಡ!
 try{
   app=initializeApp(firebaseConfig);
   db=getFirestore(app);
   auth=getAuth(app);
+  // Init ಆದ್ರೆ Direct Connected!
   setTitleColor(true, "sunilvodaidea@gmail.com");
+  console.log("FIREBASE DIRECT CONNECTED - Vercel Deploy OK!");
 }catch(e){
   setTitleColor(false, "Firebase Not Connected: "+e.message);
+  console.log("FIREBASE DIRECT FAIL:", e);
 }
 
 const ADMIN_EMAIL="sunilvodaidea@gmail.com";
 const ADMIN_UID="8j6BfbRLWGPAmw0uU0bpPfjJzN03";
 let currentUID="", currentEmail="", wantAdmin=false;
-let adminOpened=false;
-
-// Mobile Redirect - Reload ಆದರೂ wantAdmin ಮರೆಯಬಾರದು
-if(sessionStorage.getItem("wantAdmin")==="1"){
-  wantAdmin=true;
-  sessionStorage.removeItem("wantAdmin");
-}
-
 const provider=new GoogleAuthProvider();
 provider.setCustomParameters({ prompt:"select_account" });
 let links=Array.from({length:8},(_,i)=>({title:"Window "+(i+1), url:"", entry1:"", entry2:"", fileNo:"CHIN-"+String(i+1).padStart(3,"0"), collectionNo:"COL-"+String(i+1).padStart(3,"0"), clicks:0, lastOpen:"", size:"0 KB"}));
@@ -110,51 +106,29 @@ if(photoData){ let img=document.createElement('img'); img.src=photoData; img.one
 else if(photoMegaLink){ let f=document.createElement('iframe'); f.src=getMegaEmbed(photoMegaLink); f.allowFullscreen=true; f.scrolling="no"; f.loading="eager"; f.style.width="100%"; f.style.height="100%"; f.style.border="none"; box.appendChild(f); }
 else { box.innerHTML=`<div class="empty">📸<br>Photo Khali<br>Click ಮಾಡಿ</div>`; }
 }
-
+// NEXT FUNCTION - Google Login! Connect ಆದ ಮೇಲೆ ಮಾತ್ರ!
 window.loginWithGmail=async function(){
 if(!auth){ alert("🔥 Firebase Connect ಆಗಿಲ್ಲ ದೊರೆ!"); return; }
 let isMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-try{
-  if(isMobile){
-    sessionStorage.setItem("wantAdmin","1");
-    await signInWithRedirect(auth, provider);
-  } else {
-    await signInWithPopup(auth, provider);
-  }
-}
-catch(firebaseError){ setTitleColor(false, "Firebase Error: "+firebaseError.code); alert("🔥 FIRE ERROR!\nCode: "+firebaseError.code+"\n"+firebaseError.message); throw firebaseError; }
+try{ if(isMobile){ await signInWithRedirect(auth, provider); } else { await signInWithPopup(auth, provider); } }
+catch(firebaseError){ setTitleColor(false, "Firebase Error: "+firebaseError.code); alert("🔥 FIRE ERROR!\n\nFirebase ಹೇಳಿದ್ದು:\nCode: "+firebaseError.code+"\nMessage: "+firebaseError.message); throw firebaseError; }
 };
-
 if(auth){
 getRedirectResult(auth).then((result)=>{
-if(result && result.user){
-  let u=result.user;
-  if(u.uid===ADMIN_UID && u.email===ADMIN_EMAIL){
-    currentUID=u.uid; currentEmail=u.email; setTitleColor(true, "Gmail Login Success!");
-    loadUserData();
-    // Google OK ಮಾಡಿದ ಮೇಲೆ ನೇರವಾಗಿ Admin Open - Extra OK ಇಲ್ಲ!
-    if(wantAdmin && !adminOpened){ wantAdmin=false; adminOpened=true; showAdmin(); }
-  } else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ!\n"+u.email); signOut(auth); }
-}
+if(result && result.user){ let u=result.user;
+if(u.uid===ADMIN_UID && u.email===ADMIN_EMAIL){ currentUID=u.uid; currentEmail=u.email; setTitleColor(true, "Gmail Login Success!"); alert("✅ Gmail Login ಆಯ್ತು ದೊರೆ!\n"+u.email); if(wantAdmin){ wantAdmin=false; showAdmin(); } loadUserData(); }
+else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ!\n"+u.email); signOut(auth); } }
 }).catch((firebaseError)=>{ setTitleColor(false, "Redirect Error: "+firebaseError.code); });
-
 onAuthStateChanged(auth,(user)=>{
 if(!user) return;
-if(user.uid===ADMIN_UID && user.email===ADMIN_EMAIL){
-  currentUID=user.uid; currentEmail=user.email; setTitleColor(true, "sunilvodaidea@gmail.com"); loadUserData();
-  // Google OK ಆಗಿ ವಾಪಸ್ ಬಂದಿದ್ದರೆ ಮಾತ್ರ Open - ಇಲ್ಲಾ ಅಂದ್ರೆ Auto Open ಆಗಲ್ಲ
-  if(wantAdmin && !adminOpened){ wantAdmin=false; adminOpened=true; showAdmin(); }
-} else {
-  alert("❌ ಇದು Admin Mail ಅಲ್ಲ ದೊರೆ!\n"+user.email); signOut(auth); currentUID=""; currentEmail=""; wantAdmin=false; setTitleColor(false, "Wrong Mail");
-}
+if(user.uid===ADMIN_UID && user.email===ADMIN_EMAIL){ currentUID=user.uid; currentEmail=user.email; setTitleColor(true, "sunilvodaidea@gmail.com"); if(wantAdmin){ wantAdmin=false; showAdmin(); } loadUserData(); }
+else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ ದೊರೆ!\n"+user.email); signOut(auth); currentUID=""; currentEmail=""; wantAdmin=false; setTitleColor(false, "Wrong Mail"); }
 });
 }
 window.onChinvataDoubleClick=async function(){
-if(!app || !auth){ alert("🔥 Firebase Connect ಆಗಿಲ್ಲ ದೊರೆ!"); return; }
+if(!app || !auth){ alert("🔥 Firebase Connect ಆಗಿಲ್ಲ ದೊರೆ!\nVercel Deploy Check ಮಾಡು!"); return; }
 if(currentUID===ADMIN_UID && currentEmail===ADMIN_EMAIL){ showAdmin(); return; }
 wantAdmin=true;
-adminOpened=false;
-sessionStorage.setItem("wantAdmin","1");
 try{ await loginWithGmail(); }catch(e){}
 };
 window.onPhotoClick=function(){
@@ -184,7 +158,7 @@ window.savePhotoPopup=async function(){
 if(tempType==="file" && tempPhotoData){ photoData=tempPhotoData; photoMegaLink=""; }
 else if(tempType==="mega" && tempMegaLink){ photoMegaLink=tempMegaLink; photoData=""; }
 else { alert("ಮೊದಲು Photo ಅಥವಾ Mega Link ಹಾಕು ದೊರೆ!"); return; }
-try{ await setDoc(doc(db,"chinvata",ADMIN_UID), {links, mega:photoMegaLink, photo:photoData}); setTitleColor(true, "Save Success!"); }catch(firebaseError){ setTitleColor(false, "Firebase Error: "+firebaseError.code); alert("🔥 FIRE ERROR!\n"+firebaseError.code+"\n"+firebaseError.message); return; }
+try{ await setDoc(doc(db,"chinvata",ADMIN_UID), {links, mega:photoMegaLink, photo:photoData}); setTitleColor(true, "Save Success!"); }catch(firebaseError){ setTitleColor(false, "Firebase Error: "+firebaseError.code); alert("🔥 FIRE ERROR!\n\nFirebase ಹೇಳಿದ್ದು:\n"+firebaseError.code+"\n"+firebaseError.message); return; }
 localStorage.setItem("chinvata_all", JSON.stringify({links, mega:photoMegaLink, photo:photoData}));
 renderPhoto();
 document.getElementById('photoPopup').style.display='none';
@@ -194,7 +168,7 @@ function findDuplicates(){ let dups={}; links.forEach((l,i)=>{ let url=(l.url||"
 window.showAdmin=async function(){ let p=document.getElementById('adminPanel'); p.style.display='block'; let box=document.getElementById('adminInputs'); box.innerHTML=""; document.getElementById('adminTitle').innerText="Admin Block - Firebase Used Data"; let dups=findDuplicates(); if(Object.keys(dups).length>0){ box.innerHTML+=`<div style="background:#ff3b3b;color:#fff;padding:10px;border-radius:10px;margin-bottom:10px;font-weight:bold">⚠️ DUPLICATE ಸಿಕ್ತು!<br>${Object.keys(dups).map(k=>`❌ ${k} -> Window ${dups[k].join(", Window ")}`).join("<br>")}</div>`; } else { box.innerHTML+=`<div style="background:#22c55e;color:#fff;padding:10px;border-radius:10px;margin-bottom:10px;font-weight:bold">✅ Duplicate ಇಲ್ಲ!</div>`; } box.innerHTML+=`<div style="border:2px solid #ff00ff;border-radius:10px;padding:10px;margin-bottom:10px;background:#1a0a1a"><h4 style="color:#ff00ff">📸 Photo</h4><button onclick="openPhotoPopup()" style="background:#ffcc00;color:#000">📁 ADD PHOTO / MEGA LINK - Popup Open</button></div>`; links.forEach((l,i)=>{ if(!l.entry1) l.entry1=makeEntryId(); if(!l.entry2) l.entry2=makeEntryId(); let isDup=false, dupMsg=""; for(let k in dups){ if(dups[k].includes(i+1)){ isDup=true; let other=dups[k].filter(n=>n!==(i+1)); let otherCol=other.map(n=>links[n-1].collectionNo).join(", "); dupMsg+=`⚠️ Duplicate: ${k}<br>Window ${other.join(", ")} ಜೊತೆ ಸೇಮ್! Collection: ${otherCol}<br>`; } } box.innerHTML+=`<div style="border:2px solid ${isDup?"#ff3b3b":"#444"};border-radius:10px;padding:10px;margin:8px 0;background:${isDup?"#2a1111":"#111"}"><h4 style="color:${isDup?"#ff3b3b":"#ffcc00"}">Window ${i+1}: ${l.title} ${isDup?"⚠️ DUPLICATE!":""}</h4><input id="t${i}" value="${l.title}"><input id="u${i}" value="${l.url}" placeholder="Link - ಇಲ್ಲಿ ಮಾತ್ರ ಕಾಣುತ್ತೆ"><input id="e1_${i}" value="${l.entry1}"><input id="e2_${i}" value="${l.entry2}"><p style="font-size:12px;color:#fff;line-height:19px;margin-top:6px">🗄️ Collection: <b>chinvata</b><br>🔢 Collection No: <b style="color:#ffcc00">${l.collectionNo}</b><br>📁 File No: <b style="color:#ffcc00">${l.fileNo}</b><br>🔁 Double Entry: ${l.entry1} , ${l.entry2}<br>📊 Clicks ${l.clicks||0} | Last: ${l.lastOpen||"ಇನ್ನೂ ಇಲ್ಲ"}<br>📍 chinvata / ${ADMIN_UID} / ${l.collectionNo} / ${l.fileNo}<br>${isDup?`<span style="color:#ff3b3b;font-weight:bold">${dupMsg}</span>`:`<span style="color:#22c55e">✅ Duplicate ಇಲ್ಲ</span>`}</p></div>`; }); };
 window.toggleAdmin=function(){ let p=document.getElementById('adminPanel'); p.style.display=p.style.display==='block'?'none':'block'; if(p.style.display==='block') showAdmin(); };
 window.saveAdmin=async function(){
-try{ links.forEach((l,i)=>{ let t=document.getElementById('t'+i); if(t) l.title=t.value; let u=document.getElementById('u'+i); if(u) l.url=u.value.trim(); let e1=document.getElementById('e1_'+i); if(e1) l.entry1=e1.value.trim(); let e2=document.getElementById('e2_'+i); if(e2) l.entry2=e2.value.trim(); }); await setDoc(doc(db,"chinvata",ADMIN_UID), {links, mega:photoMegaLink, photo:photoData}); setTitleColor(true, "Save Success!"); }catch(firebaseError){ setTitleColor(false, "Firebase Error: "+firebaseError.code); alert("🔥 FIRE ERROR!\n"+firebaseError.code+"\n"+firebaseError.message); return; }
+try{ links.forEach((l,i)=>{ let t=document.getElementById('t'+i); if(t) l.title=t.value; let u=document.getElementById('u'+i); if(u) l.url=u.value.trim(); let e1=document.getElementById('e1_'+i); if(e1) l.entry1=e1.value.trim(); let e2=document.getElementById('e2_'+i); if(e2) l.entry2=e2.value.trim(); }); await setDoc(doc(db,"chinvata",ADMIN_UID), {links, mega:photoMegaLink, photo:photoData}); setTitleColor(true, "Save Success!"); }catch(firebaseError){ setTitleColor(false, "Firebase Error: "+firebaseError.code); alert("🔥 FIRE ERROR!\n\nFirebase ಹೇಳಿದ್ದು:\n"+firebaseError.code+"\n"+firebaseError.message); return; }
 localStorage.setItem("chinvata_all", JSON.stringify({links, mega:photoMegaLink, photo:photoData})); render(); toggleAdmin(); alert("Saved ದೊರೆ!");
 };
 function render(){ let grid=document.getElementById('grid'); grid.innerHTML=""; links.forEach((l,i)=>{ let div=document.createElement('div'); div.className='window'; div.innerHTML=`<h2>${l.title}</h2><button class="open-btn">OPEN ▶</button>`; div.onclick=()=>{ if(!l.url){ alert('Link ಇನ್ನೂ ಹಾಕಿಲ್ಲ ದೊರೆ!'); return; } l.clicks=(l.clicks||0)+1; l.lastOpen=new Date().toLocaleString("kn-IN"); localStorage.setItem("chinvata_all", JSON.stringify({links, mega:photoMegaLink, photo:photoData})); let url=l.url.startsWith('http')?l.url:'https://'+l.url; window.open(url,'_blank'); }; grid.appendChild(div); }); renderPhoto(); }
@@ -205,3 +179,5 @@ init();
 </script>
 </body>
 </html>
+
+    
