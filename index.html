@@ -148,12 +148,7 @@ let reader=new FileReader();
 reader.onload=function(ev){ tempPhotoData=ev.target.result; tempType="file"; let prev=document.getElementById('photoPreview'); prev.style.display='block'; prev.innerHTML=`<img src="${tempPhotoData}">`; document.getElementById('savePhotoBtn').style.display='block'; };
 reader.readAsDataURL(file);
 };
-window.submitMegaLink=function(){
-let link=document.getElementById('megaInput').value.trim(); if(!link){ alert("Mega Link ಹಾಕಿ ದೊರೆ!"); return; }
-tempMegaLink=link; tempType="mega";
-let prev=document.getElementById('photoPreview'); prev.style.display='block'; prev.innerHTML=`<iframe src="${getMegaEmbed(link)}" allowfullscreen scrolling="no"></iframe>`;
-document.getElementById('savePhotoBtn').style.display='block';
-};
+
 window.savePhotoPopup=async function(){
 if(tempType==="file" && tempPhotoData){ photoData=tempPhotoData; photoMegaLink=""; }
 else if(tempType==="mega" && tempMegaLink){ photoMegaLink=tempMegaLink; photoData=""; }
