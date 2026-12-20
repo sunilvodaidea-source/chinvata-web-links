@@ -94,7 +94,6 @@ if(photoData){ let img=document.createElement('img'); img.src=photoData; img.one
 else if(photoMegaLink){ let f=document.createElement('iframe'); f.src=getMegaEmbed(photoMegaLink); f.allowFullscreen=true; f.scrolling="no"; f.loading="eager"; f.style.width="100%"; f.style.height="100%"; f.style.border="none"; box.appendChild(f); }
 else { box.innerHTML=`<div class="empty">📸<br>Photo Khali<br>Click ಮಾಡಿ</div>`; }
 }
-// CHECK 1 - Login ಆಗೋ ಮೊದಲು Firestore getDoc ಬೇಡ! Permission Error ಬರಲ್ಲ!
 window.loginWithGmail=async function(){
 let isMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 try{ if(isMobile){ await signInWithRedirect(auth, provider); } else { await signInWithPopup(auth, provider); } }
@@ -112,13 +111,11 @@ if(user.uid===ADMIN_UID && user.email===ADMIN_EMAIL){ currentUID=user.uid; curre
 else { alert("❌ ಇದು Admin Mail ಅಲ್ಲ ದೊರೆ!\n"+user.email); signOut(auth); currentUID=""; currentEmail=""; wantAdmin=false; setTitleColor(false, "Wrong Mail"); }
 });
 }
-// CHECK 2 - Admin Login = ಚಿನ್ವತ Double Click ಮಾತ್ರ!
 window.onChinvataDoubleClick=async function(){
 if(currentUID===ADMIN_UID && currentEmail===ADMIN_EMAIL){ showAdmin(); return; }
 wantAdmin=true;
 try{ await loginWithGmail(); }catch(e){}
 };
-// CHECK 2 - Photo Click = Login ಇಲ್ಲ, Popup / Message ಮಾತ್ರ!
 window.onPhotoClick=function(){
 if(currentUID!==ADMIN_UID || currentEmail!==ADMIN_EMAIL){
 if(photoMegaLink){ window.open(photoMegaLink,'_blank'); return; }
@@ -142,7 +139,6 @@ tempMegaLink=link; tempType="mega";
 let prev=document.getElementById('photoPreview'); prev.style.display='block'; prev.innerHTML=`<iframe src="${getMegaEmbed(link)}" allowfullscreen scrolling="no"></iframe>`;
 document.getElementById('savePhotoBtn').style.display='block';
 };
-// CHECK 3 - Mega Save = Embed + Iframe, Break ಆಗಲ್ಲ!
 window.savePhotoPopup=async function(){
 if(tempType==="file" && tempPhotoData){ photoData=tempPhotoData; photoMegaLink=""; }
 else if(tempType==="mega" && tempMegaLink){ photoMegaLink=tempMegaLink; photoData=""; }
