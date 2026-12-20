@@ -493,12 +493,56 @@ document.getElementById("photoBlock").innerHTML =
 });
  // Temporary Admin Save Function
 
+// ------------------------------
+// FIRESTORE LINKS SAVE SYSTEM
+// ------------------------------
+
 function saveAdmin(){
 
-alert("Admin Save system ಮುಂದಿನ ಭಾಗದಲ್ಲಿ Firebase ಜೊತೆ connect ಆಗುತ್ತದೆ ದೊರೆ 😍");
+db.collection("settings")
+.doc("links")
+.set({
+    data: links,
+    updated: new Date()
+})
+.then(()=>{
+
+alert("Links Firebase ನಲ್ಲಿ Save ಆಯಿತು ದೊರೆ 😍");
+
+})
+.catch((error)=>{
+
+alert(error.message);
+
+});
 
 }
 
+
+
+// LOAD LINKS FROM FIREBASE
+
+function loadLinks(){
+
+db.collection("settings")
+.doc("links")
+.get()
+.then((doc)=>{
+
+if(doc.exists){
+
+links = doc.data().data;
+
+renderLinks();
+
+}
+
+});
+
+}
+
+
+loadLinks();
 </script>
 
 
