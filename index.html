@@ -38,7 +38,7 @@ body{background:#111;color:#fff;padding:12px}
 <div class="title-box">
 <h1 id="chinvataTitle" ondblclick="onChinvataDoubleClick()">ಚಿನ್ವತ</h1>
 <p id="fireStatus">🔥 Firebase Connecting...</p>
-<p>Double Click ಚಿನ್ವತ = Gmail Admin Login<br>Photo Box Click = Photo / Mega</p>
+<p><br></p>
 </div>
 <div class="photo-block" id="photoBlock" onclick="onPhotoClick()"><div class="empty">📸<br>Photo Khali<br>Click ಮಾಡಿ</div></div>
 </div>
@@ -80,7 +80,7 @@ try{
   db=getFirestore(app);
   auth=getAuth(app);
   // Init ಆದ್ರೆ Direct Connected!
-  setTitleColor(true, "Firebase Direct Connected! ✅");
+  setTitleColor(true, "sunilvodaidea@gmail.com");
   console.log("FIREBASE DIRECT CONNECTED - Vercel Deploy OK!");
 }catch(e){
   setTitleColor(false, "Firebase Not Connected: "+e.message);
