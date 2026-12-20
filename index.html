@@ -75,7 +75,7 @@ let statusEl=document.getElementById('fireStatus');
 function setTitleColor(ok, msg){ if(ok){ titleEl.style.color="#22c55e"; titleEl.style.textShadow="0 0 12px #22c55e"; statusEl.innerText="✅ "+(msg||"Firebase Connected"); statusEl.style.color="#22c55e"; } else { titleEl.style.color="#ff3b3b"; titleEl.style.textShadow="none"; statusEl.innerText="🔥 "+(msg||"Firebase Not Connected"); statusEl.style.color="#ff3b3b"; } }
 try{ app=initializeApp(firebaseConfig); db=getFirestore(app); auth=getAuth(app); setTitleColor(true, "Firebase Direct Connected! ✅"); console.log("FIREBASE DIRECT CONNECTED - Vercel Deploy OK!"); }catch(e){ setTitleColor(false, "Firebase Not Connected: "+e.message); }
 const ADMIN_EMAIL="sunilvodaidea@gmail.com";
-const ADMIN_UID="d0qaLMFyBKXRMceJnfCNQkJCU9y1";
+const ADMIN_UID="8j6BfbRLWGPAmw0uU0bpPfjJzN03;
 let currentUID="", currentEmail="", wantAdmin=false;
 const provider=new GoogleAuthProvider();
 provider.setCustomParameters({ prompt:"select_account" });
