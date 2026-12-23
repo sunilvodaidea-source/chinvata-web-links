@@ -168,6 +168,66 @@ document.getElementById("photoBlock").onclick = () => {
 };
 
 function savePhoto(){
+  onst megaBlobCache = new Map();
+ 
+async function loadMegaPostPhoto(megaUrl, imgEl) {
+  if (!megaUrl || !imgEl) return;
+ 
+  const cleanUrl = megaUrl.trim();
+ 
+  if (megaBlobCache.has(cleanUrl)) {
+    imgEl.src = megaBlobCache.get(cleanUrl);
+    imgEl.style.display = "block";
+    return;
+  }
+ 
+  try {
+    if (!cleanUrl.includes("mega.nz")) {
+      imgEl.src = cleanUrl;
+      imgEl.style.display = "block";
+      return;
+    }
+ 
+    const MegaLib = window.mega ||
+      (window.megajs && window.megajs.File ? window.megajs : null);
+ 
+    if (!MegaLib || !MegaLib.File) {
+      throw new Error("megajs ಲೋಡ್ ಆಗಿಲ್ಲ");
+    }
+ 
+    const file = MegaLib.File.fromURL(cleanUrl);
+ 
+    await file.loadAttributes();
+ 
+    const data = await file.downloadBuffer();
+ 
+    const ext = (file.name || "").split(".").pop().toLowerCase();
+ 
+    const mimeMap = {
+      png: "image/png",
+      webp: "image/webp",
+      gif: "image/gif",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg"
+    };
+ 
+    const blob = new Blob([data], {
+      type: mimeMap[ext] || "image/jpeg"
+    });
+ 
+    const objectUrl = URL.createObjectURL(blob);
+ 
+    megaBlobCache.set(cleanUrl, objectUrl);
+ 
+    imgEl.src = objectUrl;
+    imgEl.style.display = "block";
+ 
+  } catch (err) {
+    console.error("MEGA Error:", err);
+    imgEl.alt = "MEGA ಫೋಟೋ ಲೋಡ್ ಆಗಲಿಲ್ಲ";
+  }
+}
+ಗಮನಿಸಿ ದೊರೆ:
   const url = document.getElementById("photoUrl").value.trim();
   if(!url) return alert("Photo link ಹಾಕಿ");
 
