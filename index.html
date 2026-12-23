@@ -168,9 +168,8 @@ document.getElementById("photoBlock").onclick = () => {
   }
 };
 
-function savePhoto(){
-  const megaBlobCache = new Map();
- 
+const megaBlobCache = new Map();
+
 async function loadMegaPostPhoto(megaUrl, imgEl) {
   if (!megaUrl || !imgEl) return;
  
