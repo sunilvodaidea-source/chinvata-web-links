@@ -290,7 +290,7 @@ let links = [
 },
 {
  title:"ಶ್ರೀ ನುಡಿ",
- url:"https://sri-nudi.vercel.app/"
+ url:"https://shree-nudi.vercel.app/"
 },
 {
  title:"ಶ್ರೀ ರಾಮಕೃಷ್ಣ ವಚನ ವೇದ",
@@ -439,7 +439,7 @@ function savePhoto(){
 let url = document.getElementById("photoUrl").value.trim();
 
 if(!url){
- alert("Photo link ಹಾಕಿ ದೊರೆ");
+ alert("Photo link ಹಾಕಿ");
  return;
 }
 
@@ -461,7 +461,7 @@ db.collection("settings")
 })
 .then(()=>{
 
-alert("Photo Saved ದೊರೆ 😍");
+alert("Photo Saved");
 
 })
 .catch((error)=>{
@@ -509,7 +509,7 @@ function saveAdmin(){
     })
     .then(()=>{
 
-        alert("Links Firebase ನಲ್ಲಿ Save ಆಯಿತು ದೊರೆ 😍");
+        alert("Links Firebase ನಲ್ಲಿ Save ಆಯಿತು");
 
     })
     .catch((error)=>{
