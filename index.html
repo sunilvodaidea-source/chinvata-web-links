@@ -3,569 +3,232 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>ಚಿನ್ವತ - Chinvata</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
-
 <style>
-
-*{
- margin:0;
- padding:0;
- box-sizing:border-box;
- font-family:'Noto Sans Kannada',Arial,sans-serif;
-}
-
-body{
- background:#111;
- color:white;
- padding:12px;
-}
-
-.top-head{
- display:flex;
- gap:12px;
- align-items:stretch;
-}
-
-.title-box{
- flex:1;
- background:#1b1b1b;
- border:2px solid #ff3b3b;
- border-radius:15px;
- display:flex;
- justify-content:center;
- align-items:center;
- flex-direction:column;
-}
-
-#siteTitle{
- color:#ff3b3b;
- font-size:32px;
- transition:.4s;
-}
-
-.status{
- font-size:12px;
- color:#aaa;
- margin-top:5px;
-}
-
-
-.photo-block{
- width:120px;
- height:170px;
- border:2px solid #ff3b3b;
- border-radius:15px;
- overflow:hidden;
- display:flex;
- justify-content:center;
- align-items:center;
- background:#222;
- color:#ffcc00;
- cursor:pointer;
-}
-
-.photo-block img{
- width:100%;
- height:100%;
- object-fit:cover;
-}
-
-
-.grid{
- margin-top:15px;
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
-}
-
-
-.window{
- background:#1e1e1e;
- border:2px solid #ff3b3b;
- border-radius:15px;
- padding:20px;
- text-align:center;
-}
-
-
-.window h2{
- color:#ffcc00;
- font-size:18px;
-}
-
-
-.open-btn{
- margin-top:12px;
- padding:8px 25px;
- border:none;
- border-radius:20px;
- background:#22c55e;
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-
-
-#loginBtn,
-#logoutBtn{
- margin-top:10px;
- padding:8px;
- border-radius:10px;
- border:none;
- background:#ffcc00;
- font-weight:bold;
- cursor:pointer;
-}
-
-
-#adminPanel{
- display:none;
- position:fixed;
- left:15px;
- right:15px;
- bottom:15px;
- background:#222;
- border:2px solid #ffcc00;
- border-radius:15px;
- padding:15px;
- z-index:99;
-}
-
-
-input{
- width:100%;
- padding:10px;
- margin:5px 0;
- background:#111;
- color:white;
- border:1px solid #555;
- border-radius:8px;
-}
-
-
-@media(max-width:600px){
-
-.grid{
- grid-template-columns:1fr;
-}
-
-}
-
-
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Noto Sans Kannada',Arial,sans-serif; }
+body{ background:#111; color:white; padding:12px; }
+.top-head{ display:flex; gap:12px; align-items:stretch; }
+.title-box{ flex:1; background:#1b1b1b; border:2px solid #ff3b3b; border-radius:15px; display:flex; justify-content:center; align-items:center; flex-direction:column; padding:10px; }
+#siteTitle{ color:#ff3b3b; font-size:32px; transition:.4s; }
+.status{ font-size:12px; color:#aaa; margin-top:5px; }
+.photo-block{ width:120px; height:170px; border:2px solid #ff3b3b; border-radius:15px; overflow:hidden; display:flex; justify-content:center; align-items:center; background:#222; color:#ffcc00; cursor:pointer; }
+.photo-block img{ width:100%; height:100%; object-fit:cover; }
+.grid{ margin-top:15px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.window{ background:#1e1e1e; border:2px solid #ff3b3b; border-radius:15px; padding:20px; text-align:center; }
+.window h2{ color:#ffcc00; font-size:18px; }
+.open-btn{ margin-top:12px; padding:8px 25px; border:none; border-radius:20px; background:#22c55e; color:white; font-weight:bold; cursor:pointer; }
+#loginBtn, #logoutBtn{ margin-top:10px; padding:8px 14px; border-radius:10px; border:none; background:#ffcc00; font-weight:bold; cursor:pointer; }
+#adminPanel{ display:none; position:fixed; left:15px; right:15px; bottom:15px; max-height:75vh; overflow-y:auto; background:#222; border:2px solid #ffcc00; border-radius:15px; padding:15px; z-index:99; }
+.admin-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+.admin-actions{ display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+.admin-actions button{ padding:8px 14px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; }
+input{ width:100%; padding:10px; margin:5px 0; background:#111; color:white; border:1px solid #555; border-radius:8px; }
+@media(max-width:600px){ .grid, .admin-row{ grid-template-columns:1fr; } }
 </style>
 </head>
-
-
 <body>
 
-
 <div class="top-head">
-
-<div class="title-box">
-
-<h1 id="siteTitle">
-ಚಿನ್ವತ
-</h1>
-
-<div class="status" id="firebaseStatus">
-Firebase Connecting...
+  <div class="title-box">
+    <h1 id="siteTitle">ಚಿನ್ವತ</h1>
+    <div class="status" id="firebaseStatus">Firebase Connecting...</div>
+    <button id="loginBtn">ಜೈ ಮಾ ಶಾರದಾ</button>
+    <button id="logoutBtn" style="display:none">Logout</button>
+  </div>
+  <div class="photo-block" id="photoBlock">+ Photo</div>
 </div>
-
-
-<button id="loginBtn">
-ಜೈ ಮಾ ಶಾರದಾ 
-</button>
-
-
-<button id="logoutBtn" style="display:none">
-Logout
-</button>
-
-
-</div>
-
-
-<div class="photo-block" id="photoBlock">
-+ Photo
-</div>
-
-
-</div>
-
-
 
 <div class="grid" id="grid"></div>
 
-
-
 <div id="adminPanel">
+  <h3>Admin Panel</h3>
+  <input id="photoUrl" placeholder="Photo Direct Link ಹಾಕಿ">
+  <div class="admin-actions">
+    <button onclick="savePhoto()">Photo Save</button>
+    <button onclick="closeAdmin()">Close</button>
+  </div>
 
-<h3>
-Admin Panel
-</h3>
+  <hr style="margin:12px 0; border-color:#444;">
+  <div id="adminInputs"></div>
 
-<input id="photoUrl"
-placeholder="Photo Direct Link ಹಾಕಿ">
-
-<button onclick="savePhoto()">
-Photo Save
-</button>
-
-
-<input id="photoUrl"
-placeholder="Photo Direct Link ಹಾಕಿ">
-
-<button onclick="savePhoto()">
-Photo Save
-</button>
-
-<div id="adminInputs"></div>
-
-
-<button onclick="saveAdmin()">
-SAVE
-</button>
-
-
+  <div class="admin-actions">
+    <button onclick="addLinkRow()">+ Add Link</button>
+    <button onclick="saveAdmin()" style="background:#22c55e; color:white;">SAVE LINKS</button>
+  </div>
 </div>
 
-
-
-<!-- Firebase -->
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-
-
 <script>
-
-
 const firebaseConfig = {
-
-apiKey:"AIzaSyDPUKlEZSqiwHWz9fk4SLpYHoi8Uozk9jg",
-
-authDomain:"chinvata-veb-links.firebaseapp.com",
-
-projectId:"chinvata-veb-links",
-
-storageBucket:"chinvata-veb-links.firebasestorage.app",
-
-messagingSenderId:"376527815315",
-
-appId:"1:376527815315:web:1296074fb216f5baed0366"
-
+  apiKey:"AIzaSyDPUKlEZSqiwHWz9fk4SLpYHoi8Uozk9jg",
+  authDomain:"chinvata-veb-links.firebaseapp.com",
+  projectId:"chinvata-veb-links",
+  storageBucket:"chinvata-veb-links.firebasestorage.app",
+  messagingSenderId:"376527815315",
+  appId:"1:376527815315:web:1296074fb216f5baed0366"
 };
-
 
 firebase.initializeApp(firebaseConfig);
-
-
-const db=firebase.firestore();
-
-const auth=firebase.auth();
-
-
-
-const ALLOWED_UID =
-"8j6BfbRLWGPAmw0uU0bpPfjJzN03";
- // ------------------------------
-// CHINVATA LINKS SYSTEM
-// ------------------------------
+const db = firebase.firestore();
+const auth = firebase.auth();
+const ALLOWED_UID = "8j6BfbRLWGPAmw0uU0bpPfjJzN03";
 
 let links = [
-{
- title:"ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ",
- url:"https://ramana-drab.vercel.app/"
-},
-{
- title:"ರಾಬರ್ಟ್ ಆಡಮ್ಸ್",
- url:"https://robert-adams.vercel.app/"
-},
-{
- title:"ಶ್ರೀ ನುಡಿ",
- url:"https://sri-nudi.vercel.app//"
-},
-{
- title:"ಶ್ರೀ ರಾಮಕೃಷ್ಣ ವಚನ ವೇದ",
- url:"https://sri-ramakrishna-vachanaveda.vercel.app/"
-},
-{
- title:"ಶ್ರೀ ಶಾರದಾದೇವಿ - ಜೀವನಗಂಗಾ",
- url:"https://jeevana-ganga.vercel.app/"
-},
-{
- title:"ಸ್ವಾಮಿ ಪುರುಷೋತ್ತಮಾನಂದರ ಪ್ರವಚನಗಳು",
- url:"https://purushamani-swamipurushottamananda.vercel.app/"
-},
-{
- title:"ಸ್ವಾಮಿ ಪುರುಷೋತ್ತಮಾನಂದರ ಭಜನೆಗಳು",
- url:"https://swami-putushottamananda.vercel.app/"
-},
-{
- title:"ಚಿನ್ವತ ಆಡಿಯೋ ವೆಬ್",
- url:"https://chinvata-audio-web.vercel.app/"
-}
+  { title:"ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ", url:"https://ramana-drab.vercel.app/" },
+  { title:"ರಾಬರ್ಟ್ ಆಡಮ್ಸ್", url:"https://robert-adams.vercel.app/" },
+  { title:"ಶ್ರೀ ನುಡಿ", url:"https://sri-nudi.vercel.app/" },
+  { title:"ಶ್ರೀ ರಾಮಕೃಷ್ಣ ವಚನ ವೇದ", url:"https://sri-ramakrishna-vachanaveda.vercel.app/" },
+  { title:"ಶ್ರೀ ಶಾರದಾದೇವಿ - ಜೀವನಗಂಗಾ", url:"https://jeevana-ganga.vercel.app/" },
+  { title:"ಸ್ವಾಮಿ ಪುರುಷೋತ್ತಮಾನಂದರ ಪ್ರವಚನಗಳು", url:"https://purushamani-swamipurushottamananda.vercel.app/" },
+  { title:"ಸ್ವಾಮಿ ಪುರುಷೋತ್ತಮಾನಂದರ ಭಜನೆಗಳು", url:"https://swami-putushottamananda.vercel.app/" },
+  { title:"ಚಿನ್ವತ ಆಡಿಯೋ ವೆಬ್", url:"https://chinvata-audio-web.vercel.app/" }
 ];
 
-
-// Display Windows
-
 function renderLinks(){
-
-let grid=document.getElementById("grid");
-
-grid.innerHTML="";
-
-
-links.forEach((l)=>{
-
-let box=document.createElement("div");
-
-box.className="window";
-
-
-box.innerHTML=`
-
-<h2>${l.title}</h2>
-
-<button class="open-btn">
-OPEN ▶
-</button>
-
-`;
-
-
-box.querySelector("button").onclick=function(){
-
-window.open(l.url,"_blank");
-
-};
-
-
-grid.appendChild(box);
-
-
-});
-
-
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  links.forEach((l) => {
+    const box = document.createElement("div");
+    box.className = "window";
+    box.innerHTML = `<h2>${l.title}</h2><button class="open-btn">OPEN ▶</button>`;
+    box.querySelector("button").onclick = () => window.open(l.url, "_blank");
+    grid.appendChild(box);
+  });
 }
 
-
-renderLinks();
-
-// Firebase Connection Status
-
-db.collection("settings").doc("status")
-.get()
-.then(()=>{
-    document.getElementById("firebaseStatus").innerHTML =
-    "sunilvodaidea@gmail.com";
-
-    document.getElementById("siteTitle").style.color =
-    "#00ff55";
-})
-.catch(()=>{
-    document.getElementById("firebaseStatus").innerHTML =
-    "🔴 Firebase Error";
-
-    document.getElementById("siteTitle").style.color =
-    "#ff3b3b";
-});
-
-
-
-// Google Login
-
-window.onload=function(){
-
-document.getElementById("loginBtn").onclick=function(){
-
-let provider = new firebase.auth.GoogleAuthProvider();
-
-auth.signInWithPopup(provider)
-
-.then((result)=>{
-
-let user=result.user;
-
-if(user.uid === ALLOWED_UID){
-
-document.getElementById("adminPanel").style.display="block";
-document.getElementById("loginBtn").style.display="none";
-document.getElementById("logoutBtn").style.display="block";
-
-alert("Admin Login Success ದೊರೆ 😍");
-
-}
-else{
-
-alert("Admin Access ಇಲ್ಲ");
-auth.signOut();
-
+function renderAdminInputs(){
+  const wrap = document.getElementById("adminInputs");
+  wrap.innerHTML = "";
+  links.forEach((l, idx) => {
+    const row = document.createElement("div");
+    row.className = "admin-row";
+    row.innerHTML = `
+      <input data-idx="${idx}" data-field="title" value="${l.title.replace(/"/g, '&quot;')}" placeholder="Title">
+      <input data-idx="${idx}" data-field="url" value="${l.url.replace(/"/g, '&quot;')}" placeholder="URL">
+    `;
+    wrap.appendChild(row);
+  });
 }
 
+function addLinkRow(){
+  links.push({ title:"", url:"" });
+  renderAdminInputs();
+}
+
+function closeAdmin(){
+  document.getElementById("adminPanel").style.display = "none";
+}
+
+function setStatus(ok, text){
+  document.getElementById("firebaseStatus").textContent = text;
+  document.getElementById("siteTitle").style.color = ok ? "#00ff55" : "#ff3b3b";
+}
+
+auth.onAuthStateChanged((user) => {
+  if(user && user.uid === ALLOWED_UID){
+    setStatus(true, user.email || "Admin Connected");
+    document.getElementById("loginBtn").style.display = "none";
+    document.getElementById("logoutBtn").style.display = "inline-block";
+    renderAdminInputs();
+  }else{
+    setStatus(false, "Guest View");
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("loginBtn").style.display = "inline-block";
+    document.getElementById("logoutBtn").style.display = "none";
+    if(user) auth.signOut();
+  }
 });
 
+document.getElementById("loginBtn").onclick = () => {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider)
+    .then((result) => {
+      if(result.user.uid === ALLOWED_UID){
+        document.getElementById("adminPanel").style.display = "block";
+        alert("Admin Login Success ದೊರೆ 😍");
+      }else{
+        alert("Admin Access ಇಲ್ಲ");
+        auth.signOut();
+      }
+    })
+    .catch((err) => alert(err.message));
 };
 
+document.getElementById("logoutBtn").onclick = () => auth.signOut();
 
-
-document.getElementById("logoutBtn").onclick=function(){
-
-auth.signOut().then(()=>{
-
-document.getElementById("adminPanel").style.display="none";
-document.getElementById("loginBtn").style.display="block";
-document.getElementById("logoutBtn").style.display="none";
-
-});
-
+document.getElementById("photoBlock").onclick = () => {
+  if(auth.currentUser && auth.currentUser.uid === ALLOWED_UID){
+    document.getElementById("adminPanel").style.display = "block";
+    renderAdminInputs();
+  }
 };
-
-};
-// ------------------------------
-// PHOTO SAVE SYSTEM
-// ------------------------------
 
 function savePhoto(){
+  const url = document.getElementById("photoUrl").value.trim();
+  if(!url) return alert("Photo link ಹಾಕಿ");
 
-let url = document.getElementById("photoUrl").value.trim();
-
-if(!url){
- alert("Photo link ಹಾಕಿ");
- return;
+  db.collection("settings").doc("photo").set({ image: url })
+    .then(() => {
+      document.getElementById("photoBlock").innerHTML = `<img src="${url}" alt="Photo">`;
+      alert("Photo Saved");
+    })
+    .catch((err) => alert(err.message));
 }
-
-
-// Screen update
-
-document.getElementById("photoBlock").innerHTML =
-`
-<img src="${url}">
-`;
-
-
-// Firebase save
-
-db.collection("settings")
-.doc("photo")
-.set({
- image:url
-})
-.then(()=>{
-
-alert("Photo Saved");
-
-})
-.catch((error)=>{
-
-alert(error.message);
-
-});
-
-}
-
-
-
-// Load Photo
-
-db.collection("settings")
-.doc("photo")
-.get()
-.then((doc)=>{
-
-if(doc.exists){
-
-let data=doc.data();
-
-document.getElementById("photoBlock").innerHTML =
-`
-<img src="${data.image}">
-`;
-
-}
-
-});
- // Temporary Admin Save Function
-
-// ------------------------------
-// FIRESTORE LINKS SAVE SYSTEM
-// ------------------------------
 
 function saveAdmin(){
+  const inputs = document.querySelectorAll("#adminInputs input");
+  const updated = [];
+  inputs.forEach((inp) => {
+    const idx = Number(inp.dataset.idx);
+    const field = inp.dataset.field;
+    updated[idx] = updated[idx] || { title:"", url:"" };
+    updated[idx][field] = inp.value.trim();
+  });
+  links = updated.filter((item) => item.title && item.url);
 
-    db.collection("settings")
-    .doc("links")
-    .set({
-        data: links,
-        updated: firebase.firestore.FieldValue.serverTimestamp()
-    })
-    .then(()=>{
-
-        alert("Links Firebase ನಲ್ಲಿ Save ಆಯಿತು");
-
-    })
-    .catch((error)=>{
-
-        console.error(error);
-        alert(error.message);
-
-    });
-
+  db.collection("settings").doc("links").set({
+    data: links,
+    updated: firebase.firestore.FieldValue.serverTimestamp()
+  })
+  .then(() => {
+    renderLinks();
+    alert("Links Firebase ನಲ್ಲಿ Save ಆಯಿತು");
+  })
+  .catch((err) => alert(err.message));
 }
 
+async function loadInitialData(){
+  renderLinks();
+  try{
+    const [photoDoc, linksDoc] = await Promise.all([
+      db.collection("settings").doc("photo").get(),
+      db.collection("settings").doc("links").get()
+    ]);
 
+    if(photoDoc.exists && photoDoc.data().image){
+      document.getElementById("photoBlock").innerHTML = `<img src="${photoDoc.data().image}" alt="Photo">`;
+      document.getElementById("photoUrl").value = photoDoc.data().image;
+    }
 
-// ------------------------------
-// LOAD LINKS FROM FIREBASE
-// ------------------------------
+    if(linksDoc.exists && Array.isArray(linksDoc.data().data)){
+      links = linksDoc.data().data;
+      renderLinks();
+    }
 
-function loadLinks(){
-
-    db.collection("settings")
-    .doc("links")
-    .get()
-    .then((doc)=>{
-
-        if(doc.exists){
-
-            links = doc.data().data;
-
-            renderLinks();
-
-            console.log("Firebase Links Loaded ✅");
-
-        }
-        else{
-
-            console.log("ಹಳೆಯ Links ಇಲ್ಲ - Default Links ಬಳಕೆ");
-
-            renderLinks();
-
-        }
-
-    })
-    .catch((error)=>{
-
-        console.error(error);
-
-    });
-
+    if(!auth.currentUser){
+      setStatus(true, "Connected");
+    }
+  }catch(err){
+    console.error("Firestore load error:", err);
+    setStatus(false, "🔴 " + err.code);
+  }
 }
 
-
-// Page Load ಆದಾಗ Firebase Links ತರಿಸು
-
-loadLinks();
+loadInitialData();
 </script>
-
-
 </body>
 </html>
