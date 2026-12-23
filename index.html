@@ -210,10 +210,11 @@ async function loadInitialData(){
     ]);
 
     if(photoDoc.exists && photoDoc.data().image){
-      document.getElementById("photoBlock").innerHTML = `<img src="${photoDoc.data().image}" alt="Photo">`;
-      document.getElementById("photoUrl").value = photoDoc.data().image;
-    }
-
+  const photoBlock = document.getElementById("photoBlock");
+  photoBlock.innerHTML = '<img alt="ಲೋಡ್ ಆಗುತ್ತಿದೆ...">';
+  loadMegaPostPhoto(photoDoc.data().image, photoBlock.querySelector("img"));
+  document.getElementById("photoUrl").value = photoDoc.data().image;
+}
     if(linksDoc.exists && Array.isArray(linksDoc.data().data)){
       links = linksDoc.data().data;
       renderLinks();
