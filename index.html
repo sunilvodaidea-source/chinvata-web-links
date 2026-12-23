@@ -173,7 +173,9 @@ function savePhoto(){
 
   db.collection("settings").doc("photo").set({ image: url })
     .then(() => {
-      document.getElementById("photoBlock").innerHTML = `<img src="${url}" alt="Photo">`;
+      onst photoBlock = document.getElementById("photoBlock");
+photoBlock.innerHTML = '<img alt="ಲೋಡ್ ಆಗುತ್ತಿದೆ...">';
+loadMegaPostPhoto(url, photoBlock.querySelector("img"));
       alert("Photo Saved");
     })
     .catch((err) => alert(err.message));
